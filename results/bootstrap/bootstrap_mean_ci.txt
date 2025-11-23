@@ -1,0 +1,4 @@
+Bootstrap 95% CI for Mean Daily Traffic
+========================================
+Lower: 6699.15
+Upper: 7185.93

@@ -1,0 +1,28 @@
+Tukey HSD Results
+=====================
+      Multiple Comparison of Means - Tukey HSD, FWER=0.05       
+================================================================
+ group1    group2   meandiff  p-adj    lower      upper   reject
+----------------------------------------------------------------
+  Friday    Monday -1146.1538  0.115 -2435.7353  143.4276  False
+  Friday  Saturday    23.8462    1.0 -1265.7353 1313.4276  False
+  Friday    Sunday -1553.2363 0.0067 -2819.5801 -286.8925   True
+  Friday  Thursday   -20.7692    1.0 -1310.3506 1268.8122  False
+  Friday   Tuesday  -424.8462 0.9538 -1714.4276  864.7353  False
+  Friday Wednesday  -126.6923 0.9999 -1416.2737 1162.8891  False
+  Monday  Saturday     1170.0 0.1009  -119.5814 2459.5814  False
+  Monday    Sunday  -407.0824 0.9589 -1673.4262  859.2614  False
+  Monday  Thursday  1125.3846 0.1284  -164.1968  2414.966  False
+  Monday   Tuesday   721.3077  0.625  -568.2737 2010.8891  False
+  Monday Wednesday  1019.4615 0.2167  -270.1199  2309.043  False
+Saturday    Sunday -1577.0824 0.0055 -2843.4262 -310.7386   True
+Saturday  Thursday   -44.6154    1.0 -1334.1968  1244.966  False
+Saturday   Tuesday  -448.6923 0.9403 -1738.2737  840.8891  False
+Saturday Wednesday  -150.5385 0.9998 -1440.1199  1139.043  False
+  Sunday  Thursday   1532.467 0.0078   266.1232 2798.8108   True
+  Sunday   Tuesday  1128.3901 0.1132  -137.9537 2394.7339  False
+  Sunday Wednesday   1426.544  0.017   160.2001 2692.8878   True
+Thursday   Tuesday  -404.0769 0.9637 -1693.6583  885.5045  False
+Thursday Wednesday  -105.9231    1.0 -1395.5045 1183.6583  False
+ Tuesday Wednesday   298.1538 0.9924  -991.4276 1587.7353  False
+----------------------------------------------------------------

@@ -1,0 +1,71 @@
+Predictive Modeling Results (Master)
+=====================================
+
+Features used:
+DOWNum, Weekend, DayOfMonth, Month, TrendIndex
+
+Model Comparison (lower RMSE is better)
+--------------------------------------
+                Model        RMSE        MAE       R2
+              XGBoost 1082.912817 742.334037 0.420230
+        Random Forest 1103.003278 692.043475 0.398519
+          Poisson GLM 1370.521072 769.448704 0.071376
+OLS Linear Regression 1370.929040 764.038602 0.070823
+
+OLS Summary
+-----------
+                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:                  Count   R-squared:                       0.186
+Model:                            OLS   Adj. R-squared:                  0.121
+Method:                 Least Squares   F-statistic:                     2.880
+Date:                Sun, 23 Nov 2025   Prob (F-statistic):             0.0210
+Time:                        05:07:33   Log-Likelihood:                -575.15
+No. Observations:                  69   AIC:                             1162.
+Df Residuals:                      63   BIC:                             1176.
+Df Model:                           5                                         
+Covariance Type:            nonrobust                                         
+==============================================================================
+                 coef    std err          t      P>|t|      [0.025      0.975]
+------------------------------------------------------------------------------
+const      -2.207e+05   9.86e+04     -2.238      0.029   -4.18e+05   -2.36e+04
+DOWNum       168.8105    108.649      1.554      0.125     -48.308     385.929
+Weekend    -1132.6821    482.388     -2.348      0.022   -2096.658    -168.706
+DayOfMonth  1253.5009    535.134      2.342      0.022     184.121    2322.881
+Month       3.761e+04   1.63e+04      2.304      0.025    4989.161    7.02e+04
+TrendIndex -1234.7475    535.112     -2.307      0.024   -2304.083    -165.412
+==============================================================================
+Omnibus:                        9.709   Durbin-Watson:                   2.056
+Prob(Omnibus):                  0.008   Jarque-Bera (JB):               14.695
+Skew:                          -0.482   Prob(JB):                     0.000644
+Kurtosis:                       5.045   Cond. No.                     4.43e+04
+==============================================================================
+
+Notes:
+[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
+[2] The condition number is large, 4.43e+04. This might indicate that there are
+strong multicollinearity or other numerical problems.
+
+Poisson GLM Summary
+-------------------
+                 Generalized Linear Model Regression Results                  
+==============================================================================
+Dep. Variable:                  Count   No. Observations:                   69
+Model:                            GLM   Df Residuals:                       63
+Model Family:                 Poisson   Df Model:                            5
+Link Function:                    Log   Scale:                          1.0000
+Method:                          IRLS   Log-Likelihood:                -5923.0
+Date:                Sun, 23 Nov 2025   Deviance:                       11110.
+Time:                        05:07:33   Pearson chi2:                 1.05e+04
+No. Iterations:                     4   Pseudo R-squ. (CS):              1.000
+Covariance Type:            nonrobust                                         
+==============================================================================
+                 coef    std err          z      P>|z|      [0.025      0.975]
+------------------------------------------------------------------------------
+const        -23.5716      1.111    -21.226      0.000     -25.748     -21.395
+DOWNum         0.0240      0.001     19.545      0.000       0.022       0.026
+Weekend       -0.1634      0.005    -29.915      0.000      -0.174      -0.153
+DayOfMonth     0.1786      0.006     29.631      0.000       0.167       0.190
+Month          5.3568      0.184     29.136      0.000       4.996       5.717
+TrendIndex    -0.1759      0.006    -29.181      0.000      -0.188      -0.164
+==============================================================================

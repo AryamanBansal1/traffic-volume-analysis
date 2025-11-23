@@ -1,0 +1,4 @@
+Bootstrap 95% CI for Weekday - Weekend Mean Difference
+=======================================================
+Lower: -254.02
+Upper: 1139.36

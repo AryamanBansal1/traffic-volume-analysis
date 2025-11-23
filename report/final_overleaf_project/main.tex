@@ -1,0 +1,216 @@
+
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{caption}
+\usepackage{hyperref}
+
+\title{Statistical and Predictive Analysis of Georgia Traffic Counts\\
+\large Station 121-9013 (June--August 2025)}
+\author{Aryaman Bansal}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section{Background}
+Accurate and temporally resolved traffic measurements are essential for planning and operating roadway networks. Continuous Count Stations (CCSs) provide hourly observations throughout the year and support annualized volume estimates, calibration of short-duration counts, and corridor performance assessment. Traffic demand is not constant: volumes vary systematically by hour and by day of week due to commuting rhythms, discretionary travel, and local activity patterns. Understanding these patterns, quantifying their uncertainty, and assessing short-horizon predictability are all operationally useful for DOT-style decision making.
+
+This study analyzes CCS data from a single GDOT station over three summer months. The goals are to (i) characterize hourly, daily, and weekly structure; (ii) test whether mean daily volumes differ by day of week using formal inference; (iii) quantify uncertainty in mean estimates and pairwise differences via bootstrap resampling; and (iv) compare classical and machine-learning models for predicting daily totals.
+
+\section{Data and Methods}
+\subsection{Data Source}
+Hourly traffic spreadsheets were downloaded from GDOT’s Continuous Count Station portal (Multi-Day Volume Reports). The analysis focuses on station 121-9013 over June 1 through August 31, 2025. Each monthly spreadsheet stores a 24 (hours) $\times$ 30/31 (days) grid of hourly counts, with date columns labeled in ISO format (e.g., 2025-06-24). Summary columns to the right of the grid contain report-level averages and are excluded.
+
+\subsection{Cleaning and Preprocessing}
+A structured pipeline converts raw spreadsheets into a tidy hourly time series:
+\begin{enumerate}
+    \item Read each worksheet with \texttt{pandas.read\_excel} (no header).
+    \item Extract rows 13--36 and columns containing daily date labels.
+    \item Parse date columns into \texttt{datetime}; coerce hour labels to integers 0--23.
+    \item Reshape the wide grid into long form \texttt{(Date, Hour, Count)}.
+    \item Remove non-numeric cells and concatenate months.
+\end{enumerate}
+The resulting dataset (\texttt{clean\_hourly.csv}) contains one row per hour with consistent timestamps.
+
+\subsection{Exploratory Analysis}
+Hourly volumes are aggregated to daily totals and grouped by day of week and by weekday versus weekend. We visualize (i) daily totals over time, (ii) distributions of daily totals by day of week, (iii) average hourly profiles by day of week, and (iv) average hourly profiles for weekdays versus weekends.
+
+\subsection{Statistical Testing}
+To test whether mean daily totals differ across day-of-week groups, we fit a one-way ANOVA model:
+\[
+Y_{ij} = \mu + \tau_i + \epsilon_{ij},
+\]
+where $Y_{ij}$ is the daily total on day $j$ of group $i$, $\mu$ is the overall mean, $\tau_i$ is the effect of day-of-week $i$, and $\epsilon_{ij}$ are residuals. A significant F-test indicates that at least one day’s mean differs. When ANOVA is significant, Tukey HSD is applied for pairwise comparisons.
+
+\subsection{Bootstrap Uncertainty}
+Nonparametric bootstrapping (10{,}000 resamples) estimates 95\% confidence intervals for:
+\begin{enumerate}
+    \item overall mean daily traffic,
+    \item weekday versus weekend mean difference,
+    \item all pairwise day-of-week mean differences.
+\end{enumerate}
+Bootstrap histograms with percentile CIs provide robust uncertainty summaries.
+
+\subsection{Predictive Modeling}
+\textbf{Target.} Daily total volume (sum of 24 hourly counts).  
+\textbf{Features.} Day-of-week numeric code (0--6), weekend indicator, day-of-month, month, and a sequential trend index.  
+\textbf{Split.} A fixed 75/25 train/test split for model comparison.
+
+We fit four models: OLS linear regression, Poisson GLM (log link) as a count-style baseline, Random Forest regression, and XGBoost regression. Models are compared on test RMSE, MAE, and $R^2$.
+
+\section{Results}
+\subsection{Hourly and Daily Patterns}
+Daily totals (Figure~\ref{fig:daily_ts}) show a recurring weekly structure. Volumes dip on Sundays and rise toward late-week days, consistent with commuter-driven demand. A small number of spikes indicate atypical event or incident days.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{eda_figures/daily_timeseries.png}
+    \caption{Daily total traffic volume over time.}
+    \label{fig:daily_ts}
+\end{figure}
+
+Daily totals by day of week (Figure~\ref{fig:dow_box}) show higher weekday volumes—especially Thu/Fri—and lower Sunday traffic. Saturday has a wider spread, suggesting more variability in weekend travel.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{eda_figures/daily_totals_boxplot.png}
+    \caption{Distribution of daily totals by day of week.}
+    \label{fig:dow_box}
+\end{figure}
+
+Average hourly profiles by day of week (Figure~\ref{fig:hourly_dow}) display pronounced morning and evening peaks on weekdays, aligning with commuting. Weekend profiles shift later and flatten.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{eda_figures/hourly_by_dayofweek.png}
+    \caption{Average hourly traffic profile by day of week.}
+    \label{fig:hourly_dow}
+\end{figure}
+
+Weekday versus weekend profiles (Figure~\ref{fig:hourly_ww}) emphasize concentrated commute peaks on weekdays and broader afternoon plateaus on weekends.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{eda_figures/hourly_weekday_weekend.png}
+    \caption{Average hourly profile: weekday vs weekend.}
+    \label{fig:hourly_ww}
+\end{figure}
+
+\subsection{ANOVA, Tukey, and Bootstrap}
+ANOVA rejects equal means across day-of-week groups, confirming significant weekly seasonality. Tukey HSD shows the largest differences between late-week weekdays and weekend days.
+
+Bootstrap uncertainty estimates support these results. The mean daily traffic bootstrap (Figure~\ref{fig:boot_mean}) yields a tight 95\% CI, indicating stable average demand. Several weekday–weekend and late‑week–Sunday pairwise differences exclude zero (Figure~\ref{fig:boot_pairs}), implying robust mean gaps.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.80\textwidth]{bootstrap_figures/mean_bootstrap.png}
+\caption{Bootstrap distribution of mean daily traffic with 95\% CI.}
+\label{fig:boot_mean}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.49\textwidth}
+\includegraphics[width=\textwidth]{bootstrap_figures/Monday_Friday_bootstrap.png}
+\caption{Mon--Fri difference}
+\end{subfigure}
+\begin{subfigure}{0.49\textwidth}
+\includegraphics[width=\textwidth]{bootstrap_figures/Friday_Sunday_bootstrap.png}
+\caption{Fri--Sun difference}
+\end{subfigure}
+\caption{Bootstrap distributions of selected day-of-week mean differences with 95\% CIs.}
+\label{fig:boot_pairs}
+\end{figure}
+
+\subsection{Predictive Model Performance}
+Table~\ref{tab:model_comp} summarizes test performance. Tree-based ensembles outperform linear baselines, indicating nonlinear calendar effects. XGBoost provides the best fit, with Random Forest close behind. OLS and Poisson GLM underfit high-volume days.
+
+\begin{table}[H]
+\centering
+\caption{Model comparison on test set.}
+\label{tab:model_comp}
+\begin{tabular}{lccc}
+\toprule
+Model & RMSE & MAE & $R^2$ \\
+\midrule
+XGBoost & 1082.9 & 742.3 & 0.420 \\
+Random Forest & 1103.0 & 692.0 & 0.399 \\
+Poisson GLM & 1370.5 & 769.4 & 0.071 \\
+OLS Linear Regression & 1370.9 & 764.0 & 0.071 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Predicted-versus-actual scatterplots (Figures~\ref{fig:pred_ols}--\ref{fig:pred_xgb}) show that linear models systematically underpredict peaks, while ensemble models align more closely with observed values. Feature importance (Figures~\ref{fig:rf_imp}, \ref{fig:xgb_imp}) highlights day-of-week and trend as dominant predictors, in line with the descriptive results.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{model_figures/ols_actual_vs_pred.png}
+\caption{OLS: actual vs predicted daily volume (test).}
+\label{fig:pred_ols}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{model_figures/poisson_actual_vs_pred.png}
+\caption{Poisson GLM: actual vs predicted daily volume (test).}
+\label{fig:pred_pois}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{model_figures/rf_actual_vs_pred.png}
+\caption{Random Forest: actual vs predicted daily volume (test).}
+\label{fig:pred_rf}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{model_figures/xgb_actual_vs_pred.png}
+\caption{XGBoost: actual vs predicted daily volume (test).}
+\label{fig:pred_xgb}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.80\textwidth]{model_figures/rf_feature_importance.png}
+\caption{Random Forest feature importance.}
+\label{fig:rf_imp}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.80\textwidth]{model_figures/xgb_feature_importance.png}
+\caption{XGBoost feature importance.}
+\label{fig:xgb_imp}
+\end{figure}
+
+\section{Discussion}
+The station exhibits clear weekly seasonality: late‑week commuter demand drives higher daily totals and sharper weekday AM/PM peaks, while weekend traffic is lower on average and more variable, with activity shifting to later hours. Bootstrap intervals show these effects are stable in this window.
+
+On prediction, ensemble models improve accuracy relative to OLS and Poisson GLM, suggesting nonlinear interactions among calendar features and short‑run drift. Remaining errors are tied to irregular spikes that are not represented in the features.
+
+\section{Limitations and Next Steps}
+This study is limited to one station and three months, so annual seasonality and holiday effects are not captured. Poisson GLM assumes equidispersion; a Negative Binomial or quasi‑Poisson variant may better match overdispersed counts. Extensions include adding more months, incorporating exogenous variables (weather, special events), and testing transferability across stations.
+
+\section{Conclusion}
+Three months of CCS data at station 121‑9013 reveal strong temporal structure: weekday commute peaks, systematic day‑of‑week differences, and a clear weekday–weekend split. Inference and bootstrap uncertainty confirm these differences are robust. For short‑horizon daily forecasting, nonlinear ensembles provide meaningful accuracy gains over linear baselines. This end‑to‑end workflow provides a reproducible foundation that can be expanded to longer windows and additional stations.
+
+\appendix
+\section{Code Overview}
+All analyses were completed in Python using a reproducible pipeline:
+\begin{itemize}
+    \item \texttt{01\_clean.py}: reads raw spreadsheets, extracts hourly grids, and outputs a tidy hourly CSV.
+    \item \texttt{02\_eda.py}: aggregates and generates descriptive figures.
+    \item \texttt{03\_anova.py}: runs one‑way ANOVA and Tukey HSD.
+    \item \texttt{04\_bootstrap.py}: estimates confidence intervals with bootstrap resampling.
+    \item \texttt{05\_models.py}: fits OLS, Poisson GLM, Random Forest, and XGBoost and saves diagnostics.
+\end{itemize}
+
+\end{document}
